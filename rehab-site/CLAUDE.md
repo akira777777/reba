@@ -38,7 +38,7 @@ There is no test suite configured. If adding tests, propose the framework choice
 ## Styling
 
 - **Tailwind CSS v4** via `@tailwindcss/postcss`. **No `tailwind.config.js`.** The palette, typography, and design tokens live in `app/globals.css` under `@theme { ... }`. Update that block to change tokens; don't add a config file.
-- **Fonts**: `next/font` pairing Inter (body) + Fraunces (headings, `letter-spacing: -0.02em`). H1 uses `clamp(2.5rem, 5vw, 4.5rem)`.
+- **Fonts**: `next/font` pairing Inter (body) + Playfair Display (headings, `letter-spacing: -0.02em`). The CSS variable is still `--font-fraunces` for historical reasons — the spec originally called for Fraunces, but Fraunces has no Cyrillic glyphs and the site is Russian-first. If you swap the font, keep the variable name or update it everywhere. H1 uses `clamp(2.5rem, 5vw, 4.5rem)`.
 - **Rounded**: `rounded-2xl` for cards, `rounded-full` for buttons.
 - **Motion**: `framer-motion` used only for `whileInView` fade-up on section reveal. No parallax, no 3D, no scroll-hijacking. Honor `prefers-reduced-motion`.
 

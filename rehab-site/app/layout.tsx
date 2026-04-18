@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Fraunces } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { EmergencyBar } from "@/components/layout/EmergencyBar";
 import { Header } from "@/components/layout/Header";
@@ -12,11 +12,11 @@ const inter = Inter({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const fraunces = Playfair_Display({
   subsets: ["latin", "cyrillic"],
   variable: "--font-fraunces",
   display: "swap",
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
