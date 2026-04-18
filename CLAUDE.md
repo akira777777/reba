@@ -2,19 +2,61 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Where the actual work lives
+## Project overview
 
-This directory is a user's Desktop, not a codebase. The project under active development is **[rehab-site/](./rehab-site/)** — a Next.js 15 marketing site for a private addiction rehabilitation center near Almaty.
+Next.js 15 marketing site for a private addiction rehabilitation center near Almaty, Kazakhstan (working name «Таулы Жолы»). The site is built from a detailed product/design/ethics spec that lives **outside** this directory:
 
-Before doing any work on the site, read:
+- Source of truth: [`../prompt-rehab-center-almaty.md`](../prompt-rehab-center-almaty.md) — read this before making copy, structural, or design changes. It carries constraints that the code alone cannot express (tone of voice, ethical guardrails, Kazakh-law compliance, section ordering rationale).
 
-1. **[rehab-site/CLAUDE.md](./rehab-site/CLAUDE.md)** — architecture, commands, non-negotiable constraints (medical/legal).
-2. **[prompt-rehab-center-almaty.md](./prompt-rehab-center-almaty.md)** — the source-of-truth spec. It carries constraints that the code alone cannot express: tone of voice, ethical guardrails, Kazakhstani-law compliance, section ordering rationale. Update copy/structure against the spec, not against intuition.
+The repo was scaffolded from that spec and is an in-progress implementation; missing pages/sections should be added per the spec, not invented.
 
-The site directory is self-contained — `cd rehab-site` before running any `npm` commands.
+## Commands
 
-## Files at this level
+```bash
+npm install
+npm run dev      # local dev on :3000
+npm run build
+npm run start    # serve production build
+npm run lint
+```
 
-- `prompt-rehab-center-almaty.md` — the spec (do not treat as code)
-- `rehab-site/` — the Next.js app
-- Other files (`links.txt`, `Bez názvu/`, `Новая папка/`) — unrelated scratch content; ignore unless asked.
+There is no test suite configured. If adding tests, propose the framework choice before wiring it in.
+
+## Architecture
+
+- **App Router (`app/`)** with Server Components by default. Client components marked with `"use client"` only where needed (forms, animations, interactive UI).
+- **Routing**: flat locale-less structure is used as a starting point; full spec calls for `app/[locale]/...` with `next-intl` (ru default, kk secondary). When adding i18n, thread the locale param through every page and move strings to `messages/ru.json` / `messages/kk.json`.
+- **Components layering**:
+  - `components/layout/` — persistent chrome (`EmergencyBar`, `Header`, `Footer`, `MobileNav`) rendered once from the root layout.
+  - `components/sections/` — composable page sections consumed by `app/page.tsx` and inner pages. Each section is self-contained and can be reused across routes.
+  - `components/forms/` — one `LeadForm` with variant presets (`anonymous | family | consultation | review`), not separate form components.
+  - `components/ui/` — shadcn-style primitives (Button, Card, Dialog, Sheet, Accordion, Form inputs). Composed via `clsx`.
+- **Form submission** flows: `LeadForm` → `POST /api/lead` (`app/api/lead/route.ts`). The route is a stub that logs and returns `{ ok: true }`; wire to a real intake channel (CRM / email / Telegram bot) when integrating.
+- **Validation**: `zod` schemas in `lib/validators.ts`, resolved into `react-hook-form` via `@hookform/resolvers/zod`. Phone mask format: `+7 (7XX) XXX-XX-XX`.
+- **Images**: `next/image` with `images.remotePatterns` allowing `images.unsplash.com`. Concrete photo IDs are pinned in the spec — reuse them rather than picking new ones at random.
+
+## Styling
+
+- **Tailwind CSS v4** via `@tailwindcss/postcss`. **No `tailwind.config.js`.** The palette, typography, and design tokens live in `app/globals.css` under `@theme { ... }`. Update that block to change tokens; don't add a config file.
+- **Fonts**: `next/font` pairing Inter (body) + Playfair Display (headings, `letter-spacing: -0.02em`). The CSS variable is still `--font-fraunces` for historical reasons — the spec originally called for Fraunces, but Fraunces has no Cyrillic glyphs and the site is Russian-first. If you swap the font, keep the variable name or update it everywhere. H1 uses `clamp(2.5rem, 5vw, 4.5rem)`.
+- **Rounded**: `rounded-2xl` for cards, `rounded-full` for buttons.
+- **Motion**: `framer-motion` used only for `whileInView` fade-up on section reveal. No parallax, no 3D, no scroll-hijacking. Honor `prefers-reduced-motion`.
+
+## Non-negotiable constraints
+
+These come from the spec and Kazakhstani law. Violating them is a bug, not a style preference.
+
+- **No outcome guarantees.** Never write «гарантируем излечение», «100% результат», «кодирование навсегда». Violates Art. 21 of the RK Code "On people's health."
+- **No real-patient photos, even with consent.** Only nature, interiors, team (stock) — with placeholder note. No AI-generated "patient" imagery in medical context.
+- **Reviews use initials only** (e.g. «А.М., 34 года, Алматы») with a standing disclaimer: «Имена изменены, публикация с письменного согласия».
+- **Every form** has a PD-consent checkbox linking to `/privacy`, compliant with RK Law № 94-V on personal data.
+- **24/7 emergency phone** must be visible and `tel:`-clickable on every page (`EmergencyBar` component, sticky top).
+- **License block** (Минздрав РК) referenced in hero, footer, and a dedicated `/license` page with PDF scan (placeholder).
+- **Red is not a primary color.** It's reserved for the emergency-line accent (`--color-danger`). The base palette is warm cream + forest green + muted gold.
+- **No manipulative UX**: no "you're leaving!" exit intents, no "осталось 2 места по акции" counters, no newsletter modal pop-ups, no emoji (🌿✨) in headings — use `lucide-react` only.
+- **Mobile-first is not optional.** 60% of traffic arrives from phones during a crisis. Verify every change at 375px before calling it done.
+- **No statistics without methodology.** If showing success rates, always disclose sample size, observation window, and the definition of "success".
+
+## When implementing new pages/sections
+
+Before writing code, re-check the corresponding section in [`../prompt-rehab-center-almaty.md`](../prompt-rehab-center-almaty.md): section order, headings, disclaimers, CTA wording, and ethical notes are all specified there. Deviations from the spec need a reason.
