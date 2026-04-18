@@ -60,3 +60,21 @@ These come from the spec and Kazakhstani law. Violating them is a bug, not a sty
 ## When implementing new pages/sections
 
 Before writing code, re-check the corresponding section in [`prompt-rehab-center-almaty.md`](./prompt-rehab-center-almaty.md): section order, headings, disclaimers, CTA wording, and ethical notes are all specified there. Deviations from the spec need a reason.
+
+## Deployment
+
+Deployed on Vercel from `main`. No `vercel.json` or `vercel.ts` — framework is auto-detected from `next.config.ts` and `package.json` at the **repo root** (the app used to live in a `rehab-site/` subdirectory, which broke auto-detection; flattened in commit `2052567`). If someone re-nests the app, update Vercel Project Settings → Root Directory to match, or Vercel will deploy empty output and serve 404 on every route.
+
+All pages are statically pre-rendered at build (`○ Static`) except `/stories/[slug]` which is SSG via `generateStaticParams`. No Server Actions, no Edge Functions, no cron jobs — a single `POST /api/lead` serverless function is the only dynamic surface.
+
+## Placeholders that must be replaced before production
+
+Tracked separately from code but blocking for real launch:
+
+- `lib/site.ts`: `phoneEmergency`/`phoneEmergencyTel` (currently `+7 (727) 000-00-00`), `licenseNumber` (`№ XXXX / XX-XX-20XX`), `whatsapp`/`telegram` handles.
+- Company BIN `XXXXXXXXXXXX` — appears in `Footer.tsx`, `app/contacts/page.tsx`, `app/privacy/page.tsx`, `app/license/page.tsx`, `components/sections/Documents.tsx`.
+- Prices in `components/sections/Prices.tsx` and `Programs.tsx` — all `от ₸ XXX 000`.
+- `app/api/lead/route.ts` — stub returning `{ ok: true }`. Wire to real intake channel (CRM / email / Telegram bot) + add rate-limit before production.
+- `public/downloads/` — empty; PDF scans (license, ethical code, oferta) referenced from `/license` and `/downloads` do not exist yet.
+- Images — all from Unsplash. Replace with own photos of the facility and staff (with consent) before launch.
+- Analytics — not wired. Spec calls for Yandex.Metrica + GA4 with a cookie consent banner.
