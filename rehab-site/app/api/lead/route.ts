@@ -17,12 +17,6 @@ export async function POST(req: Request) {
       );
     }
 
-    console.log("[lead]", {
-      variant: body.variant,
-      received: new Date().toISOString(),
-      data: parsed.data,
-    });
-
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[lead] error", err);
