@@ -143,7 +143,7 @@ export default function ContactsPage() {
           </div>
         </div>
 
-        <div>
+        <div id="form">
           <div className="rounded-2xl border border-[var(--color-ink)]/10 p-6 sm:p-8">
             <h2 className="!mt-0">Оставьте заявку</h2>
             <p className="mt-3 text-sm text-[var(--color-ink-soft)]">

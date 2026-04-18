@@ -74,14 +74,28 @@ export function Header() {
             </div>
             <nav aria-label="Мобильная навигация" className="flex flex-col gap-4">
               {nav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="text-lg"
-                >
-                  {item.label}
-                </Link>
+                <div key={item.href} className="flex flex-col gap-2">
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="text-lg"
+                  >
+                    {item.label}
+                  </Link>
+                  {item.children && (
+                    <div className="ml-4 flex flex-col gap-2 border-l border-[var(--color-ink)]/10 pl-4 text-sm text-[var(--color-ink-soft)]">
+                      {item.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          onClick={() => setOpen(false)}
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
               <Button
                 href="/contacts#form"
