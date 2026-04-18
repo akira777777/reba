@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Next.js 15 marketing site for a private addiction rehabilitation center near Almaty, Kazakhstan (working name «Таулы Жолы»). The site is built from a detailed product/design/ethics spec that lives **outside** this directory:
+Next.js 15 marketing site for a private addiction rehabilitation center near Almaty, Kazakhstan (working name «Таулы Жолы»). The site is built from a detailed product/design/ethics spec:
 
-- Source of truth: [`../prompt-rehab-center-almaty.md`](../prompt-rehab-center-almaty.md) — read this before making copy, structural, or design changes. It carries constraints that the code alone cannot express (tone of voice, ethical guardrails, Kazakh-law compliance, section ordering rationale).
+- Source of truth: [`prompt-rehab-center-almaty.md`](./prompt-rehab-center-almaty.md) — read this before making copy, structural, or design changes. It carries constraints that the code alone cannot express (tone of voice, ethical guardrails, Kazakh-law compliance, section ordering rationale).
 
 The repo was scaffolded from that spec and is an in-progress implementation; missing pages/sections should be added per the spec, not invented.
 
@@ -59,4 +59,4 @@ These come from the spec and Kazakhstani law. Violating them is a bug, not a sty
 
 ## When implementing new pages/sections
 
-Before writing code, re-check the corresponding section in [`../prompt-rehab-center-almaty.md`](../prompt-rehab-center-almaty.md): section order, headings, disclaimers, CTA wording, and ethical notes are all specified there. Deviations from the spec need a reason.
+Before writing code, re-check the corresponding section in [`prompt-rehab-center-almaty.md`](./prompt-rehab-center-almaty.md): section order, headings, disclaimers, CTA wording, and ethical notes are all specified there. Deviations from the spec need a reason.
